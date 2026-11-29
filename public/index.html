@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Архив старых чатов</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("archive-theme") === "light" ? "light" : "dark";
+      } catch (error) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <p id="toast" class="toast" role="status" hidden></p>
+    <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" />
+          <path d="M8 13.5h16v10H8zM8 13.5l2.4-3h6.2l1.6 3" />
+        </svg>
+        <div>
+          <h1>Архив старых чатов</h1>
+        </div>
+      </div>
+      <p id="progress" class="progress" role="status"></p>
+    </header>
+    <main>
+        <section class="card" id="connections"></section>
+        <div class="bar">
+          <label class="search">
+            <span>Найти в списке</span>
+            <input id="search" type="search" placeholder="имя или слово" />
+          </label>
+          <div class="bar-actions">
+            <button id="select-matching" type="button">Отметить подходящие</button>
+            <button id="protect-checked" type="button">Не трогать отмеченные</button>
+            <button id="clear-selection" type="button">Снять отметки</button>
+            <button id="archive" class="accent" type="button">В архив</button>
+          </div>
+        </div>
+      <section class="results">
+        <div class="results-head" id="results-head">
+          <p id="counts" class="counts"></p>
+          <button id="open-filter" type="button" aria-haspopup="dialog" aria-controls="filter-modal">Фильтр</button>
+        </div>
+        <div id="table"></div>
+      </section>
+        <form class="card" id="auto-form">
+          <h2>Расписание</h2>
+          <label class="check"><input id="auto-enabled" type="checkbox" /> Само убирать подходящие чаты в архив</label>
+          <label class="field">
+            <span>Проверять каждые</span>
+            <span class="inline">
+              <input id="auto-interval" type="number" min="1" max="168" value="24" />
+              <span>часов</span>
+            </span>
+          </label>
+          <label class="field">
+            <span>За один заход не больше</span>
+            <span class="inline">
+              <input id="auto-limit" type="number" min="1" max="500" value="30" />
+              <span>чатов</span>
+            </span>
+          </label>
+          <button id="save-auto" type="button">Сохранить расписание</button>
+          <p id="auto-note" class="hint"></p>
+        </form>
+        <section class="card" id="keep-card">
+          <h2>Не трогать</h2>
+          <ul id="protected" class="chips"></ul>
+          <p id="protected-empty" class="hint">Пока пусто. У чата в списке есть кнопка «Не трогать».</p>
+        </section>
+    </main>
+    <dialog id="filter-modal" class="modal" aria-labelledby="filter-title">
+        <form id="filter-form">
+          <div class="modal-head">
+            <h2 id="filter-title">Фильтр</h2>
+            <button id="close-filter" type="button">Закрыть</button>
+          </div>
+          <label class="check"><input id="filter-on" type="checkbox" /> Включить фильтр</label>
+          <label class="field">
+            <span>Не общались дольше</span>
+            <span class="inline">
+              <input id="inactive-days" type="number" min="1" max="3650" value="90" />
+              <span>дней</span>
+            </span>
+          </label>
+          <div class="field">
+            <span id="inactivity-label">Что считать общением</span>
+            <div class="picker">
+              <button type="button" class="picker-face" aria-labelledby="inactivity-label" aria-haspopup="listbox" aria-expanded="false" aria-controls="inactivity-menu">
+                <span class="picker-value"></span>
+                <svg class="picker-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="picker-menu" id="inactivity-menu" role="listbox" hidden>
+                <button type="button" role="option" data-value="me">Я не писал дольше этого срока</button>
+                <button type="button" role="option" data-value="chat">В чате тишина дольше этого срока</button>
+              </div>
+              <select id="inactivity-by" class="picker-native" tabindex="-1" aria-hidden="true">
+                <option value="me">Я не писал дольше этого срока</option>
+                <option value="chat">В чате тишина дольше этого срока</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">Для каналов всегда берётся дата последнего сообщения. «Я не писал» оставляет шумные группы, если ваша реплика была давно.</p>
+          <fieldset>
+            <legend>Площадки</legend>
+            <label class="check"><input type="checkbox" name="platform" value="whatsapp" checked /> WhatsApp</label>
+            <label class="check"><input type="checkbox" name="platform" value="telegram" checked /> Telegram</label>
+          </fieldset>
+          <fieldset>
+            <legend>Какие чаты</legend>
+            <label class="check"><input type="checkbox" name="type" value="private" checked /> Личные</label>
+            <label class="check"><input type="checkbox" name="type" value="group" checked /> Группы</label>
+            <label class="check"><input type="checkbox" name="type" value="channel" checked /> Каналы</label>
+          </fieldset>
+          <label class="check"><input id="exclude-pinned" type="checkbox" /> Не трогать закреплённые</label>
+          <label class="check"><input id="exclude-unread" type="checkbox" /> Не трогать с непрочитанными</label>
+          <label class="check"><input id="exclude-muted" type="checkbox" /> Не трогать чаты без звука</label>
+          <label class="check"><input id="exclude-bots" type="checkbox" /> Не трогать ботов</label>
+          <label class="field">
+            <span>Название содержит</span>
+            <input id="name-include" type="text" placeholder="работа, клиент" />
+          </label>
+          <label class="field">
+            <span>Кроме названий</span>
+            <input id="name-exclude" type="text" placeholder="мама, банк" />
+          </label>
+          <button id="scan" class="primary" type="button">Найти чаты</button>
+          <p class="hint">Пока фильтр выключен, видны все чаты. Уже архивные показаны отдельно. В архив ничего не уходит, пока вы не отметите чаты.</p>
+        </form>
+    </dialog>
+    </div>
+    <script src="/theme.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вход — Архив старых чатов</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("archive-theme") === "light" ? "light" : "dark";
+      } catch (error) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="theme-switch" role="group" aria-label="Тема">
+      <button type="button" data-theme-choice="light">Светлая</button>
+      <button type="button" data-theme-choice="dark">Тёмная</button>
+    </div>
+    <section id="login" class="login">
+      <div class="login-grid">
+        <article class="login-card" id="wa-card">
+          <div id="wa-brand" class="login-brand"></div>
+          <div id="wa-stage" class="login-stage"></div>
+          <p id="wa-note" class="login-note" role="status"></p>
+          <p id="wa-error" class="login-error" role="alert"></p>
+          <div id="wa-actions" class="login-actions"></div>
+        </article>
+        <article class="login-card" id="tg-card">
+          <div id="tg-brand" class="login-brand"></div>
+          <div id="tg-stage" class="login-stage"></div>
+          <p id="tg-note" class="login-note" role="status"></p>
+          <p id="tg-error" class="login-error" role="alert"></p>
+          <div id="tg-actions" class="login-actions"></div>
+        </article>
+      </div>
+    </section>
+    <script src="/theme.js"></script>
+    <script src="/login.js"></script>
+  </body>
+</html>
